@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Hamzah Ahmed &amp; Flutter Portfolio</title>
-<meta name="description" content="Portfolio of Hamzah Ahmed, an Egyptian embedded systems and Flutter enthusiast. Projects: bluelink_party (local multiplayer party game), bayan (Quran app), Sentra (home robot), and chick-phobia (chat app)." />
+<meta name="description" content="Portfolio of Hamzah Ahmed, an Egyptian embedded systems and Flutter enthusiast. Projects: bluelink_party (local multiplayer party game), bayan (Quran app), Sentra (home robot), hamoaz (ocean survival game), and chick-phobia (chat app)." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
@@ -147,11 +147,15 @@
   }
   .hero-socials a:hover { color: var(--bright); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; text-decoration: none; }
 
-  .term { border: 3px solid var(--line-b); background: var(--panel); box-shadow: 6px 6px 0 #000; }
+  .term { position: relative; border: 3px solid var(--line-b); background: var(--panel); box-shadow: 6px 6px 0 #000; }
   .term .tbar {
     display: flex; align-items: center; gap: 7px; background: var(--line);
     border-bottom: 3px solid var(--line-b); padding: 8px 10px; min-width: 0;
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   }
+  .term.dragging { transition: none; box-shadow: 9px 9px 0 #000; }
+  .term.dragging .tbar { cursor: grabbing; }
+  body.dragging-window { user-select: none; -webkit-user-select: none; }
   .term .tbar .b { width: 11px; height: 11px; background: var(--bg); box-shadow: 1px 1px 0 var(--bg); flex: none; }
   .term .tbar .b.x { background: var(--bright); }
   .term .tbar .t { margin-left: 6px; font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--bg); letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -159,7 +163,7 @@
   .term .tbody { padding: 18px 16px; }
 
   .whoami { width: min(300px, 100%); justify-self: center; }
-  .whoami pre { font-size: 20px; line-height: 1.6; color: var(--text); overflow-x: auto; padding: 18px 16px; }
+  .whoami pre { font-family: 'VT323', monospace; font-size: 20px; line-height: 1.6; color: var(--text); padding: 18px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .whoami pre .c { color: var(--dim); }
   .whoami pre .v { color: var(--bright); text-shadow: 0 0 8px var(--glow); }
   .whoami pre .cur { display: inline-block; width: 10px; height: 17px; background: var(--bright); animation: blink 1s step-start infinite; }
@@ -210,7 +214,7 @@
   .project p.desc { color: var(--soft); font-size: 20px; margin-bottom: 16px; flex: 1; }
   .project .meta { display: flex; gap: 16px; font-size: 17px; color: var(--soft); margin: 0 0 16px; }
   .project .meta b { color: var(--text); font-weight: 400; }
-  .project-actions { display: flex; gap: 10px; margin-top: auto; }
+  .project-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
   .link-btn {
     font-family: 'Press Start 2P', monospace; font-size: 9px; padding: 11px 13px; letter-spacing: .5px;
     border: 2px solid var(--line-b); color: var(--bright); background: var(--panel);
@@ -351,12 +355,13 @@ I'm <span class="v">Egyptian</span> and I love
 making <span class="v">robots</span> and <span class="v">mobile apps</span>.
 
 github : <span class="v">HMZsuper18</span>
-email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span></pre>
+email  :
+<span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span></pre>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><span class="n"><span class="count" data-target="4">0</span>+</span><span class="l">projects shipped</span></div>
+      <div class="stat"><span class="n"><span class="count" data-target="5">0</span>+</span><span class="l">projects shipped</span></div>
       <div class="stat"><span class="n"><span class="count" data-target="3">0</span></span><span class="l">languages</span></div>
       <div class="stat"><span class="n"><span class="count" data-target="2">0</span></span><span class="l">worlds: hw + sw</span></div>
     </div>
@@ -378,7 +383,7 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
         </p>
         <p>
           So far my journey produced a <strong>home assistant robot</strong>, a <strong>real-time chat platform</strong>,
-          a <strong>modern Quran app</strong>, and a <strong>local multiplayer party game</strong>. Always learning, always shipping.
+          a <strong>modern Quran app</strong>, a <strong>local multiplayer party game</strong>, and an <strong>ocean survival game</strong>. Always learning, always shipping.
         </p>
       </div>
       <div class="facts reveal">
@@ -461,7 +466,7 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
       <article class="term project reveal">
         <div class="tbar">
           <span class="b"></span><span class="b"></span><span class="b x"></span>
-          <span class="t">bluelink_party</span><span class="t auto">★ 0</span>
+          <span class="t">bluelink_party</span><span class="t auto">★ 1</span>
         </div>
         <div class="tbody">
           <p class="desc">
@@ -484,12 +489,12 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
       <article class="term project reveal">
         <div class="tbar">
           <span class="b"></span><span class="b"></span><span class="b x"></span>
-          <span class="t">bayan</span><span class="t auto">★ 0</span>
+          <span class="t">bayan</span><span class="t auto">★ 2</span>
         </div>
         <div class="tbody">
           <p class="desc">
-            A fast, lightweight modern Quran app built with Flutter. Multi-language interface (3 languages)
-            and audio recitation downloads for various Sheikhs.
+            A fast, lightweight Quranic study app built with Flutter. Offline OCR, Tafseer and audio
+            recitations, with a multi-language interface (3 languages).
           </p>
           <div class="chips" style="margin-bottom:16px;">
             <span class="chip"><span class="cdot c2"></span>Dart</span>
@@ -530,12 +535,36 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
       <article class="term project reveal">
         <div class="tbar">
           <span class="b"></span><span class="b"></span><span class="b x"></span>
+          <span class="t">hamoaz</span><span class="t auto">★ 1</span>
+        </div>
+        <div class="tbody">
+          <p class="desc">
+            A low-poly ocean survival game inspired by Raft, built in Unity for Android. Build your raft,
+            scavenge floating debris, and ride the open waves — local Wi-Fi multiplayer is in the works.
+          </p>
+          <div class="chips" style="margin-bottom:16px;">
+            <span class="chip"><span class="cdot c7"></span>C#</span>
+            <span class="chip"><span class="cdot c2"></span>Unity</span>
+            <span class="chip"><span class="cdot c6"></span>ShaderLab</span>
+            <span class="chip"><span class="cdot c3"></span>Python</span>
+            <span class="chip"><span class="cdot c2"></span>GPL-3.0</span>
+          </div>
+          <div class="meta"><span>langs: <b>C# · ShaderLab · HLSL</b></span><span>2026</span></div>
+          <div class="project-actions">
+            <a class="link-btn" href="https://github.com/HMZsuper18/hamoaz" target="_blank" rel="noopener">See the code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="term project reveal">
+        <div class="tbar">
+          <span class="b"></span><span class="b"></span><span class="b x"></span>
           <span class="t">chick-phobia</span><span class="t auto">★ 1</span>
         </div>
         <div class="tbody">
           <p class="desc">
-            A real-time chat website using Firebase and Cloudinary for storage and media, with JavaScript
-            on both backend and frontend, built on the React framework.
+            A real-time chat website using Firebase and Cloudinary for storage and media, built on React
+            and packaged for mobile with Capacitor. Archived experimental project — a Flutter version also exists.
           </p>
           <div class="chips" style="margin-bottom:16px;">
             <span class="chip"><span class="cdot c3"></span>JavaScript</span>
@@ -546,7 +575,8 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
           </div>
           <div class="meta"><span>langs: <b>JS · TS · CSS · HTML · Java</b></span><span>2026</span></div>
           <div class="project-actions">
-            <a class="link-btn" href="https://github.com/HMZsuper18/chick-phobia" target="_blank" rel="noopener">See the code</a>
+            <a class="link-btn" href="https://github.com/HMZsuper18/chick-phobia-react" target="_blank" rel="noopener">See the code</a>
+            <a class="link-btn" href="https://github.com/HMZsuper18/chick-phobia-flutter" target="_blank" rel="noopener">Flutter version</a>
           </div>
         </div>
       </article>
@@ -708,6 +738,63 @@ email  : <span class="v">hamzah.arkoub@gmail.com</span><span class="cur"></span>
     applyPalette(next);
     localStorage.setItem('palette', next);
   });
+
+  (function makeWindowsDraggable() {
+    let topZ = 10;
+    document.querySelectorAll('.term').forEach(win => {
+      const bar = win.querySelector('.tbar');
+      if (!bar) return;
+      bar.title = 'Drag to move · double-click to reset';
+      let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+      function apply() {
+        win.style.transform = (win._dragX || win._dragY)
+          ? 'translate(' + (win._dragX || 0) + 'px, ' + (win._dragY || 0) + 'px)'
+          : '';
+      }
+
+      bar.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('a, button, input, select, textarea')) return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseX = win._dragX || 0;
+        baseY = win._dragY || 0;
+        win.classList.add('dragging');
+        win.style.zIndex = String(++topZ);
+        document.body.classList.add('dragging-window');
+        try { bar.setPointerCapture(pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+
+      bar.addEventListener('pointermove', (e) => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        win._dragX = baseX + (e.clientX - startX);
+        win._dragY = baseY + (e.clientY - startY);
+        apply();
+        e.preventDefault();
+      });
+
+      function endDrag(e) {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        try { bar.releasePointerCapture(pointerId); } catch (_) {}
+        pointerId = null;
+        win.classList.remove('dragging');
+        document.body.classList.remove('dragging-window');
+        apply();
+      }
+      bar.addEventListener('pointerup', endDrag);
+      bar.addEventListener('pointercancel', endDrag);
+      bar.addEventListener('lostpointercapture', endDrag);
+
+      bar.addEventListener('dblclick', () => {
+        win._dragX = 0;
+        win._dragY = 0;
+        win.style.transform = '';
+      });
+    });
+  })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
