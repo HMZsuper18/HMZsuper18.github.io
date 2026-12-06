@@ -165,33 +165,6 @@ function buildCave(quality) {
   return { group, cave, crystals };
 }
 
-function paintOpalColors(mesh) {
-  const geometry = mesh.geometry;
-  geometry.computeBoundingBox();
-  const box = geometry.boundingBox;
-  const center = box.getCenter(new THREE.Vector3());
-  const size = box.getSize(new THREE.Vector3());
-  const position = geometry.attributes.position;
-  const color = new THREE.Color();
-  const colors = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i += 1) {
-    const x = (position.getX(i) - center.x) / (size.x || 1);
-    const y = (position.getY(i) - center.y) / (size.y || 1);
-    const z = (position.getZ(i) - center.z) / (size.z || 1);
-    const wave = Math.sin(x * 11.0 + Math.sin(y * 7.0)) * 0.34
-      + Math.sin(y * 14.0 + z * 9.0) * 0.33
-      + Math.sin(z * 12.0 + x * 6.0) * 0.33;
-    const hue = (0.38 + (wave + 1) * 0.28) % 1;
-    const sat = 0.68 + 0.12 * Math.sin(wave * 7.0);
-    const light = 0.52 + 0.12 * Math.sin(wave * 9.0 + 1.2);
-    color.setHSL(hue, sat, light);
-    colors[i * 3] = color.r;
-    colors[i * 3 + 1] = color.g;
-    colors[i * 3 + 2] = color.b;
-  }
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-}
-
 function buildGlowTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
@@ -213,7 +186,7 @@ async function buildGem(quality) {
   const loader = new GLTFLoader();
   const gltf = await loader.loadAsync("/assets/models/opal-gemstone.glb");
   const model = gltf.scene;
-  model.rotation.set(2.35, 0, 0.45);
+  model.rotation.set(1.28, 0.18, -0.08);
 
   const meshes = [];
   model.traverse(function (object) {
@@ -225,45 +198,50 @@ async function buildGem(quality) {
 
   if (!meshes.length) throw new Error("Gem model has no mesh");
 
+  const source = meshes[0].material && !Array.isArray(meshes[0].material)
+    ? meshes[0].material
+    : meshes[0].material[0];
+
   const material = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    vertexColors: true,
+    color: source.color ? source.color.clone() : new THREE.Color(0xffffff),
+    map: source.map || null,
+    normalMap: source.normalMap || null,
+    normalScale: source.normalScale ? source.normalScale.clone() : new THREE.Vector2(1, 1),
+    roughnessMap: source.roughnessMap || null,
+    metalnessMap: source.metalnessMap || null,
+    roughness: 0.36,
     metalness: 0,
-    roughness: 0.14,
-    transmission: 0.62,
-    thickness: 1.3,
+    transmission: 0.06,
+    thickness: 0.6,
     ior: 1.45,
-    clearcoat: 1,
-    clearcoatRoughness: 0.08,
-    iridescence: 1,
-    iridescenceIOR: 1.6,
-    iridescenceThicknessRange: [100, 900],
-    envMapIntensity: 2.2,
-    attenuationColor: new THREE.Color(0xffd0f0),
-    attenuationDistance: 3,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.25,
+    iridescence: 0.15,
+    envMapIntensity: 0.7,
+    attenuationColor: new THREE.Color(0xffe0f5),
+    attenuationDistance: 2.8,
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.42,
-    sheen: 0.5,
-    sheenColor: new THREE.Color(0xffd6ee),
-    sheenRoughness: 0.4,
-    dispersion: 2.0,
+    emissiveMap: source.map || null,
+    emissiveIntensity: 0.08,
     transparent: false,
     opacity: 1,
     flatShading: false,
+    side: source.side,
   });
-
-  material.onBeforeCompile = function (shader) {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <emissivemap_fragment>",
-      "#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor;"
-    );
-  };
 
   meshes.forEach(function (object) {
     if (!object.geometry.attributes.normal) object.geometry.computeVertexNormals();
-    paintOpalColors(object);
     object.material = material;
   });
+
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const scale = 2.1 / Math.max(size.x, size.y, size.z);
+  model.scale.set(scale * 1.3, scale, scale);
+  model.updateMatrixWorld(true);
+  const centered = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+  model.position.sub(centered);
 
   const mesh = meshes[0];
 
@@ -302,7 +280,7 @@ async function buildGem(quality) {
   });
   const sparkles = new THREE.Points(sparkleGeometry, sparkleMaterial);
 
-  const light = new THREE.PointLight(0x9ef0d0, 30, 10, 2);
+  const light = new THREE.PointLight(0xfff2e6, 30, 10, 2);
   light.position.set(0, 0.4, 1.4);
 
   const tintA = new THREE.PointLight(0xff9ec7, 14, 5.5, 2);
@@ -390,8 +368,8 @@ export async function initScene(host) {
 
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute("aria-hidden", "true");
   host.appendChild(renderer.domElement);
@@ -416,22 +394,22 @@ export async function initScene(host) {
   const dust = buildDust(quality);
   scene.add(dust);
 
-  const ambient = new THREE.AmbientLight(0x3b4961, 0.55);
+  const ambient = new THREE.AmbientLight(0x3b4961, 0.4);
   scene.add(ambient);
 
-  const warm = new THREE.PointLight(0xffb37a, 120, 42, 2);
+  const warm = new THREE.PointLight(0xffb37a, 70, 42, 2);
   warm.position.set(-7, 5, 5);
   scene.add(warm);
 
-  const cool = new THREE.PointLight(0x7cd8ff, 105, 42, 2);
+  const cool = new THREE.PointLight(0x7cd8ff, 60, 42, 2);
   cool.position.set(8, -2, 6);
   scene.add(cool);
 
-  const magenta = new THREE.PointLight(0xff8ad8, 82, 38, 2);
+  const magenta = new THREE.PointLight(0xff8ad8, 40, 38, 2);
   magenta.position.set(1, 7, -8);
   scene.add(magenta);
 
-  const spotlight = new THREE.SpotLight(0xfff4e0, 120, 34, Math.PI / 5.8, 1, 1.5);
+  const spotlight = new THREE.SpotLight(0xfff4e0, 45, 34, Math.PI / 5.8, 1, 1.5);
   spotlight.position.set(2.4, 11, 5);
   spotlight.target.position.set(1.2, 0, 0);
   scene.add(spotlight, spotlight.target);
@@ -737,7 +715,7 @@ export async function initScene(host) {
     gem.group.rotation.x = -0.04 + spin.x * 0.012 + pointerSmooth.y * 0.07;
     gem.group.rotation.z = Math.sin(time * 0.32) * 0.035;
 
-    gem.light.intensity = 18 + (hovering ? 12 : 0) + Math.sin(time * 1.8) * 2;
+    gem.light.intensity = 24 + (hovering ? 12 : 0) + Math.sin(time * 1.8) * 2;
     gem.sparkles.rotation.y = time * 0.08;
     gem.sparkles.rotation.z = Math.sin(time * 0.2) * 0.1;
     gem.ring.visible = !layout.mobile;
