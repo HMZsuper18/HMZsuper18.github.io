@@ -453,9 +453,20 @@ export async function initScene(host) {
     const mobileNow = window.matchMedia("(max-width: 820px)").matches;
     const compactNow = !mobileNow && window.innerWidth < 1200;
     layout.mobile = mobileNow;
-    layout.baseGemX = mobileNow ? 0.35 : compactNow ? 2.85 : 2.12;
-    layout.baseGemY = mobileNow ? -2.15 : 0.15;
-    layout.baseScale = mobileNow ? 0.6 : compactNow ? 1.02 : 1.3;
+    layout.baseGemX = mobileNow ? 0.5 : compactNow ? 2.85 : 2.12;
+    layout.baseScale = mobileNow ? 0.55 : compactNow ? 1.02 : 1.3;
+    layout.baseGemY = 0.15;
+    const card = document.querySelector(".hero-copy");
+    if (card) card.style.marginBottom = "";
+    if (mobileNow && card) {
+      const cardBottom = card.getBoundingClientRect().bottom;
+      const height = window.innerHeight;
+      const radius = 0.78 * (height / 5.83);
+      const gap = 26;
+      const targetY = cardBottom + gap + radius;
+      layout.baseGemY = 0.2 - 0.18 + ((height / 2) - targetY) / height * 5.83;
+      card.style.marginBottom = Math.max(0, 2 * radius + gap + 20 - 136) + "px";
+    }
   }
 
   updateLayout();
